@@ -1,0 +1,55 @@
+# Security & Privacy Configuration — Universal Offline Document Intelligence System
+
+network:
+  bind_localhost_only: true
+  allow_external_calls: false
+  allow_cloud_fallback: false
+  telemetry_enabled: false
+
+uploads:
+  enforce_magic_signature: true
+  sanitize_filenames: true
+  prevent_path_traversal: true
+  reject_encrypted_pdfs_without_password: true
+  allowed_extensions:
+    - ".pdf"
+    - ".png"
+    - ".jpg"
+    - ".jpeg"
+    - ".tiff"
+    - ".tif"
+    - ".bmp"
+    - ".docx"
+    - ".xlsx"
+    - ".xlsm"
+    - ".pptx"
+    - ".csv"
+    - ".txt"
+    - ".md"
+  allowed_mime_types:
+    - "application/pdf"
+    - "image/png"
+    - "image/jpeg"
+    - "image/tiff"
+    - "image/bmp"
+    - "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    - "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    - "application/vnd.ms-excel.sheet.macroEnabled.12"
+    - "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    - "text/csv"
+    - "text/plain"
+    - "text/markdown"
+  max_decompression_ratio: 100
+
+content_safety:
+  treat_document_text_as_untrusted: true
+  prompt_injection_defense: true
+  allow_code_execution_from_docs: false
+  allow_arbitrary_sql: false
+  allow_shell_from_docs: false
+
+privacy:
+  expose_local_paths: false
+  redact_sensitive_logs: true
+  support_workspace_deletion: true
+  purge_artifacts_on_delete: true

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Document Intelligence</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">DI</div>
+        <div>
+          <h1 class="brand-title">Document Intelligence</h1>
+          <p class="brand-subtitle">Local-First &middot; Evidence-Backed</p>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <label for="workspaceSelect" class="sr-only">Active Workspace</label>
+        <select id="workspaceSelect" class="select-control" title="Active Workspace"></select>
+        <button id="newWorkspaceBtn" class="btn btn-secondary btn-sm" type="button">+ Workspace</button>
+        <button id="deleteWorkspaceBtn" class="btn btn-ghost btn-sm btn-danger-text" type="button" title="Delete Active Workspace">Delete</button>
+      </div>
+
+      <div class="topbar-right">
+        <span id="offlineBadge" class="badge badge-offline" title="No external network calls">Offline</span>
+        <span id="systemStatusPill" class="badge badge-neutral" title="Click to view system capabilities">Checking...</span>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Layout -->
+    <main class="workspace-grid">
+      <!-- Left Pane: Documents & Upload -->
+      <aside class="panel panel-left">
+        <div class="panel-header">
+          <h2>Documents</h2>
+          <span id="docCountBadge" class="badge badge-neutral">0</span>
+        </div>
+
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload documents">
+          <div class="drop-zone-icon" aria-hidden="true">&#8682;</div>
+          <p class="drop-zone-title">Drop files or folders here</p>
+          <p class="drop-zone-hint">PDF, Images, DOCX, XLSX, CSV, PPTX, TXT, MD</p>
+          <div class="drop-zone-actions">
+            <button id="selectFilesBtn" class="btn btn-secondary btn-xs" type="button">Choose Files</button>
+            <button id="selectFolderBtn" class="btn btn-ghost btn-xs" type="button">Choose Folder</button>
+          </div>
+          <input id="fileInput" type="file" multiple hidden
+                 accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.docx,.xlsx,.xlsm,.csv,.txt,.md,.pptx">
+          <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+        </div>
+
+        <div id="uploadStatus" class="inline-notice hidden"></div>
+
+        <div class="doc-toolbar">
+          <label class="checkbox-label">
+            <input id="selectAllDocsCheckbox" type="checkbox">
+            <span>Select all</span>
+          </label>
+          <button id="refreshDocsBtn" class="btn btn-ghost btn-xs" type="button" title="Refresh document list">Refresh</button>
+        </div>
+
+        <div id="documentList" class="document-list">
+          <div class="empty-state small">
+            Create or select a workspace to manage documents.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Pane: Prompt / Query & Results -->
+      <section class="panel panel-center">
+        <nav class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-tab="queryTab" role="tab" aria-selected="true" type="button">Ask &amp; Extract</button>
+          <button class="tab-btn" data-tab="viewerTab" role="tab" aria-selected="false" type="button">Document Viewer</button>
+          <button class="tab-btn" data-tab="systemTab" role="tab" aria-selected="false" type="button">System</button>
+        </nav>
+
+        <!-- Tab 1: Prompt / Query Interface -->
+        <div id="queryTab" class="tab-pane active">
+          <form id="queryForm" class="query-card">
+            <label for="queryInput" class="field-label">Natural-language query or extraction prompt</label>
+            <textarea id="queryInput" class="textarea-control" rows="3"
+              placeholder='e.g. "Find all occurrences of GSTIN 06ABCDE1234F1Z5" or "Extract invoice number, date, and grand total from all invoices."'></textarea>
+
+            <div class="query-controls">
+              <div class="control-group">
+                <label for="scopeSelect" class="field-label-inline">Scope</label>
+                <select id="scopeSelect" class="select-control select-sm">
+                  <option value="all_workspace">All workspace docs</option>
+                  <option value="selected">Selected docs</option>
+                  <option value="single">Active viewer doc</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="pagesInput" class="field-label-inline">Pages</label>
+                <input id="pagesInput" class="input-control select-sm" type="text"
+                       style="width:130px;" placeholder="All (e.g. 5 or 1,3-5)"
+                       title="Optional PDF page filter: single page (5), list (1,5), or range (1-3,5)">
+              </div>
+
+              <div class="control-group">
+                <label for="formatSelect" class="field-label-inline">Format</label>
+                <select id="formatSelect" class="select-control select-sm">
+                  <option value="answer">Answer</option>
+                  <option value="json">JSON</option>
+                  <option value="csv">CSV</option>
+                  <option value="xlsx">Excel (XLSX)</option>
+                  <option value="markdown">Markdown</option>
+                  <option value="txt">Plain Text</option>
+                </select>
+              </div>
+
+              <button id="submitQueryBtn" class="btn btn-primary" type="submit">Run Query</button>
+            </div>
+          </form>
+
+          <div id="queryModeBanner" class="mode-banner">
+            <strong>Offline Keyword Mode:</strong> Searches indexed content via local SQLite FTS5 with deterministic evidence ranking. Local LLM is optional and not required for keyword/exact-match retrieval.
+          </div>
+
+          <div id="queryProgress" class="inline-notice hidden"></div>
+
+          <div id="resultsContainer" class="results-container">
+            <div class="empty-state">
+              Upload documents and submit a prompt to search across one, several, or all documents in the workspace.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Document Viewer -->
+        <div id="viewerTab" class="tab-pane">
+          <div id="viewerHeader" class="viewer-header hidden">
+            <div>
+              <h3 id="viewerDocTitle">No document selected</h3>
+              <p id="viewerDocMeta" class="muted-text"></p>
+            </div>
+            <div class="viewer-actions">
+              <button id="reprocessDocBtn" class="btn btn-secondary btn-sm" type="button">Reprocess</button>
+              <button id="deleteDocBtn" class="btn btn-ghost btn-sm btn-danger-text" type="button">Delete</button>
+            </div>
+          </div>
+          <div id="viewerContent" class="viewer-content">
+            <div class="empty-state">
+              Select a document from the left pane to inspect extracted pages, blocks, tables, confidence scores, and source methods.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: System Capabilities -->
+        <div id="systemTab" class="tab-pane">
+          <div id="systemPanel" class="system-panel">
+            <div class="empty-state">Loading local system capabilities...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Pane: Evidence Citations & Exports -->
+      <aside class="panel panel-right">
+        <div class="panel-header">
+          <h2>Evidence &amp; Citations</h2>
+          <span id="evidenceCountBadge" class="badge badge-neutral">0</span>
+        </div>
+
+        <div id="exportBar" class="export-bar hidden">
+          <span class="export-label">Export result:</span>
+          <div class="export-buttons">
+            <button class="btn btn-secondary btn-xs export-btn" data-format="json" type="button">JSON</button>
+            <button class="btn btn-secondary btn-xs export-btn" data-format="csv" type="button">CSV</button>
+            <button class="btn btn-secondary btn-xs export-btn" data-format="xlsx" type="button">XLSX</button>
+            <button class="btn btn-secondary btn-xs export-btn" data-format="markdown" type="button">MD</button>
+            <button class="btn btn-secondary btn-xs export-btn" data-format="txt" type="button">TXT</button>
+          </div>
+        </div>
+
+        <div id="exportStatus" class="inline-notice hidden"></div>
+
+        <div id="evidenceList" class="evidence-list">
+          <div class="empty-state small">
+            Citations linking every result to exact document, page, block, and confidence metadata appear here.
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Create Workspace Modal -->
+  <div id="workspaceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Create Workspace</h3>
+      <form id="workspaceForm">
+        <label for="wsNameInput" class="field-label">Workspace Name</label>
+        <input id="wsNameInput" class="input-control" type="text" maxlength="120" required placeholder="e.g. FY26 Invoices">
+        <label for="wsDescInput" class="field-label">Description (optional)</label>
+        <input id="wsDescInput" class="input-control" type="text" maxlength="300" placeholder="Supplier invoices and agreements">
+        <div class="modal-actions">
+          <button id="cancelWsModalBtn" class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

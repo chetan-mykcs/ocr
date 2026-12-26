@@ -1,0 +1,23 @@
+{
+  "name": "Qwen2.5-3B-Instruct-Q4_K_M",
+  "family": "qwen-instruct",
+  "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+  "filename": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "path": "models/llm/qwen2.5-3b-instruct-q4_k_m.gguf",
+  "runtime": "llama_cpp_cli",
+  "runtime_release": "b13718",
+  "runtime_archive": "offline_packages/system_installers/llama-b13718-bin-win-cpu-x64.zip",
+  "runtime_dir": "models/llm/runtime",
+  "cli_executable": "models/llm/runtime/llama-completion.exe",
+  "server_executable": "models/llm/runtime/llama-server.exe",
+  "quantization": "Q4_K_M",
+  "license": "Apache-2.0",
+  "size_bytes": 2104932768,
+  "sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+  "n_ctx": 8192,
+  "threads": 6,
+  "temperature": 0.0,
+  "cpu_only": true,
+  "offline_ready": true,
+  "notes": "Prebuilt llama-cpp-python==0.3.38 wheel crashed with 0xc000001d (STATUS_ILLEGAL_INSTRUCTION) on Intel i7-10610U and was uninstalled. Using official ggml-org/llama.cpp b13718 Windows x64 CPU zip with dynamic dispatch."
+}

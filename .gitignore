@@ -1,0 +1,51 @@
+# Virtual environment & caches (must stay local, never committed)
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local env overrides
+.env
+.env.local
+
+# Model binaries & weights (keep manifests/READMEs)
+models/llm/*
+models/embeddings/*
+models/paddleocr/*
+models/tesseract/*
+models/layout/*
+!models/llm/manifest.json
+!models/**/.gitkeep
+!models/**/README.md
+
+# User data, database & generated outputs
+data/originals/*
+data/rendered_pages/*
+data/extracted/*
+data/indexes/*
+data/exports/*
+data/temp/*
+data/*.db
+data/*.db-wal
+data/*.db-shm
+!data/**/.gitkeep
+
+# Offline installers & downloaded wheels
+offline_packages/wheels/*
+offline_packages/system_installers/*
+!offline_packages/**/.gitkeep
+
+# Node / frontend artifacts
+node_modules/
+dist/
+.angular/
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db

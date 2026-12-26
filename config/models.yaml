@@ -1,0 +1,74 @@
+# Model & Engine Configuration — CPU-Only Offline Laptop Profile
+# Hardware: Intel Core i7-10610U (4C/8T), 16 GB RAM, no dedicated GPU.
+# Normal runtime NEVER downloads models automatically.
+
+policy:
+  cpu_only: true
+  require_gpu: false
+  max_loaded_llms: 1
+  max_ram_budget_mb: 12288
+  os_headroom_mb: 4096
+  allow_auto_download: false
+  verify_sha256: true
+
+ocr:
+  preferred_order:
+    - "rapidocr"
+    - "paddleocr"
+    - "tesseract"
+  default_languages:
+    - "en"
+    - "hi"
+  rapidocr:
+    enabled: true
+    engine_name: "rapidocr-onnxruntime"
+    use_bundled_models: true
+    local_model_dir: null
+    intra_op_num_threads: 4
+    inter_op_num_threads: 1
+  paddleocr:
+    enabled: false
+    engine_name: "paddleocr"
+    local_model_dir: "models/paddleocr"
+    use_angle_cls: true
+    lang: "en"
+  tesseract:
+    enabled: false
+    engine_name: "tesseract"
+    local_binary_dir: "models/tesseract"
+    tessdata_dir: "models/tesseract/tessdata"
+    lang: "eng+hin"
+
+llm:
+  enabled: true
+  runtime: "llama_cpp_cli"
+  runtime_dir: "models/llm/runtime"
+  cli_executable: "models/llm/runtime/llama-completion.exe"
+  server_executable: "models/llm/runtime/llama-server.exe"
+  model_family: "qwen-instruct"
+  target_size: "3B"
+  quantization: "Q4_K_M"
+  local_model_path: "models/llm"
+  model_file: "qwen2.5-3b-instruct-q4_k_m.gguf"
+  license: "Apache-2.0"
+  size_bytes: 2104932768
+  sha256: "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d"
+  context_length: 8192
+  n_ctx: 8192
+  threads: 6
+  n_gpu_layers: 0
+  temperature: 0.0
+
+embeddings:
+  enabled: false
+  local_model_dir: "models/embeddings"
+  model_name: null
+  sha256: null
+  dimension: 384
+  multilingual: true
+  batch_size: 16
+
+layout:
+  enabled: false
+  engine: "docling"
+  local_model_dir: "models/layout"

@@ -1,0 +1,52 @@
+# Document Processing & Resource Limits Configuration
+# Tuned for CPU-only 16 GB RAM laptop deployment.
+
+workers:
+  max_ocr_workers: 1
+  max_ingestion_workers: 1
+  queue_max_size: 100
+  sequential_pdf_pages: true
+  sequential_image_processing: true
+
+limits:
+  max_file_size_mb: 100
+  max_pages_per_document: 500
+  max_archive_size_mb: 250
+  max_upload_batch_files: 50
+  max_image_pixels: 50000000
+  page_processing_timeout_seconds: 120
+  document_processing_timeout_seconds: 1800
+
+pdf:
+  render_dpi: 200
+  usable_text_min_chars: 40
+  usable_text_min_alpha_ratio: 0.4
+  cache_by_file_hash: true
+  pipeline_version: "0.1.0"
+
+preprocessing:
+  enabled: true
+  convert_grayscale: true
+  denoise: true
+  clahe_contrast: true
+  deskew: true
+  adaptive_threshold: false
+  max_dimension_px: 3000
+
+normalization:
+  unicode_form: "NFC"
+  preserve_leading_zeros: true
+  preserve_decimal_separators: true
+  preserve_identifiers: true
+
+chunking:
+  chunk_size_chars: 1200
+  chunk_overlap_chars: 150
+  preserve_block_boundaries: true
+
+retrieval:
+  mode: "hybrid_with_fts_fallback"
+  fts_top_k: 20
+  vector_top_k: 20
+  final_top_k: 10
+  enable_vector_index: false
